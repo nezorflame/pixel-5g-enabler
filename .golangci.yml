@@ -1,0 +1,152 @@
+# More info on config here: https://golangci-lint.run/usage/configuration/#config-file
+version: "2"
+run:
+  timeout: 10m
+  issues-exit-code: 1
+  tests: true
+  build-tags:
+    - integration
+    - e2e
+output:
+  formats:
+    text:
+      path: stdout
+      print-linter-name: true
+      print-issued-lines: true
+linters:
+  default: none
+  enable:
+    - depguard
+    - errcheck
+    - errorlint
+    - gocheckcompilerdirectives
+    - gochecknoinits
+    - goconst
+    - gocritic
+    - gosec
+    - govet
+    - ineffassign
+    - makezero
+    - nilnil
+    - nolintlint
+    - revive
+    - staticcheck
+    - thelper
+    - tparallel
+    - unconvert
+    - unused
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - misspell # autofixable
+    - whitespace # autofixable
+  settings:
+    depguard:
+      rules:
+        Main:
+          deny:
+            - pkg: github.com/pkg/errors
+              desc: Should be replaced by stdlib `errors` package
+            - pkg: github.com/go-errors/errors
+              desc: Should be replaced by stdlib `errors` package
+            - pkg: github.com/google/uuid
+              desc: Should be replaced by stdlib `uuid` package
+            - pkg: io/ioutil
+              desc: Package is deprecated, use 'os' or 'io' instead
+            - pkg: github.com/AlekSi/pointer
+              desc: Use `new()` or `lo.FromPtr()`
+            - pkg: github.com/golang/mock
+              desc: Package is deprecated, use 'go.uber.org/mock' instead
+    errcheck:
+      check-type-assertions: true
+      exclude-functions:
+        - "*.Close()"
+    goconst:
+      min-len: 5
+      min-occurrences: 3
+      # Moving test case names and fixtures into constants hurts readability, so skip tests
+      ignore-tests: true
+    gocritic:
+      disabled-checks:
+        - exitAfterDefer
+        - captLocal
+    govet:
+      enable:
+        - shadow
+    revive:
+      rules:
+        # https://github.com/mgechev/revive/blob/master/RULES_DESCRIPTIONS.md#var-naming
+        - name: var-naming
+          disabled: true
+    staticcheck:
+      checks:
+        - all
+        - "-ST1000" # disable the rule 'Incorrect or missing package comment'
+        - "-ST1003" # disable the rule 'Poorly chosen identifier'
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      # lax rules for tests
+      - linters:
+          - dupl
+          - errcheck
+          - goconst
+          - gocyclo
+          - gosec
+        path: test/.*\.go
+      - linters:
+          - dupl
+          - errcheck
+          - goconst
+          - gocyclo
+          - gosec
+        path: _test\.go
+      # don't need line length check on go:generate
+      - linters:
+          - lll
+        source: "^//go:generate "
+      # error shadowing is mostly OK
+      - path: (.+)\.go$
+        text: 'shadow: declaration of "err"'
+    paths:
+      - bin
+      - vendor
+      - var
+      - tmp
+      - internal/generated
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  enable:
+    - gci
+    - gofumpt
+  settings:
+    gci:
+      sections:
+        - standard # Standard section: captures all standard packages.
+        - default # Default section: contains all imports that could not be matched to another section type.
+        - localmodule # Local module section: contains all local packages. This section is not present unless explicitly enabled.
+        # - blank # Blank section: contains all blank imports. This section is not present unless explicitly enabled.
+        # - dot # Dot section: contains all dot imports. This section is not present unless explicitly enabled.
+      custom-order: true
+    gofumpt:
+      module-path: github.com/nezorflame/pixel-5g-enabler
+      extra:
+        group-params: true
+  exclusions:
+    generated: lax
+    paths:
+      - bin
+      - vendor
+      - var
+      - tmp
+      - internal/generated
+      - third_party$
+      - builtin$
+      - examples$
