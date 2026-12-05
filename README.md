@@ -30,7 +30,7 @@ go build -o pixel-5g-enabler .                           # or: go install github
 ./pixel-5g-enabler image.zip -carrier-id 1937,1939       # several carriers in one module (dual SIM)
 ./pixel-5g-enabler image.zip -profile wildcard_5g        # a bad name lists the available profiles
 ./pixel-5g-enabler image.zip -wildcard                   # remap the fallback for every unknown SIM
-./pixel-5g-enabler image.zip -skip-fingerprint-check     # skip fingerprint check (if your OS is weird)
+./pixel-5g-enabler image.zip -skip-fingerprint-check     # skip fingerprint check (breaks module auto-disabling after OTA)
 ```
 
 1. Install the zip from `./out` (or `-out DIR`) with your root manager and reboot.
