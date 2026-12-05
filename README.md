@@ -16,7 +16,15 @@ carrier to a 5G-capable profile (`it_iliad` by default), and packs it as a syste
 
 ## Usage
 
-Needs Go 1.27+, `adb`, and `debugfs` (`brew install e2fsprogs`). You also need `simg2img` if the vendor image is sparse.
+Needs Go 1.27+, `adb`, and `debugfs` (from `e2fsprogs`). You also need `simg2img` if the vendor image is sparse.
+Works on macOS and Linux:
+
+| OS | Install |
+|----|---------|
+| macOS | `brew install e2fsprogs android-platform-tools` (`simg2img`: `brew install simg2img`) |
+| Arch / CachyOS | `sudo pacman -S e2fsprogs android-tools` (both `adb` and `simg2img`) |
+| Debian / Ubuntu | `sudo apt install e2fsprogs adb android-sdk-libsparse-utils` |
+| Fedora | `sudo dnf install e2fsprogs android-tools` |
 
 1. Download the **factory image** for the exact build your phone runs from
    <https://developers.google.com/android/images> (or the beta images page).
