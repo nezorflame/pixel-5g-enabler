@@ -23,6 +23,16 @@ lint:
 	$(info #Running lint...)
 	@golangci-lint run ./...
 
+.PHONY: vuln
+vuln:
+	$(info #Checking for known vulnerabilities...)
+	@go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+.PHONY: deps-check
+deps-check: deps
+	$(info #Checking go.mod and go.sum are tidy...)
+	@git diff --exit-code -- go.mod go.sum
+
 .PHONY: format
 format:
 	$(info #Formatting code...)
