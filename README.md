@@ -50,6 +50,8 @@ With several phones attached, set `ANDROID_SERIAL`.
 
 - Pixel 10 Pro (`blazer`), Android 17 beta CP41.260828.004.A8, SukiSU + Hybrid Mount.
   Team Telecom Armenia (283-01, carrier id 1937): 5G NSA (LTE b28 + NR n1) confirmed.
+- Pixel 6a (`bluejay`). Android 16 BP4A.251205.006, KernelSU-Next + meta-overlayfs.
+  Viva Armenia (283-05, carrier id 1939): 5G NSA (LTE b3 + NR n40) confirmed.
 - Other Pixels, carriers or root managers: not tested. Only ext4 vendor images are supported.
 
 Run the tests with `go test ./...`.
