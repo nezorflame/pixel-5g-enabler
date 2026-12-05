@@ -46,7 +46,7 @@ const usage = `Usage: pixel-5g-enabler [flags] factory-image.zip
   pixel-5g-enabler image.zip -carrier-id 1937,1234   several carriers in one module (dual SIM)
   pixel-5g-enabler image.zip -wildcard          remap the fallback used by every unknown SIM
 
-Needs debugfs (brew install e2fsprogs); simg2img only for sparse images.
+Needs debugfs (package e2fsprogs); simg2img only for sparse images.
 With several phones attached, set ANDROID_SERIAL.
 
 Flags:
@@ -207,7 +207,8 @@ func extract(zf *zip.File, path string) error {
 }
 
 func findDebugfs() string {
-	for _, p := range []string{"/opt/homebrew/opt/e2fsprogs/sbin/debugfs", "/usr/local/opt/e2fsprogs/sbin/debugfs"} {
+	// Homebrew keeps e2fsprogs keg-only; Debian/Fedora put debugfs in sbin, often off a user's PATH.
+	for _, p := range []string{"/opt/homebrew/opt/e2fsprogs/sbin/debugfs", "/usr/local/opt/e2fsprogs/sbin/debugfs", "/usr/sbin/debugfs", "/sbin/debugfs"} {
 		if _, err := os.Stat(p); err == nil {
 			return p
 		}
@@ -215,7 +216,7 @@ func findDebugfs() string {
 	if p, err := exec.LookPath("debugfs"); err == nil {
 		return p
 	}
-	quit("debugfs not found: brew install e2fsprogs")
+	quit("debugfs not found: install e2fsprogs (brew, pacman -S, apt install, dnf install)")
 	return ""
 }
 
