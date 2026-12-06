@@ -58,6 +58,7 @@ func main() {
 	force := flag.Bool("force", false, "replace a carrier's own modem profile")
 	profile := flag.String("profile", "it_iliad", "confnames profile to map to (also wildcard_5g, wildcard_5gsa)")
 	out := flag.String("out", "out", "output dir")
+	skipFingerprint := flag.Bool("skip-fingerprint-check", false, "skip vendor build fingerprint check in module scripts (useful with Play Integrity spoofing)")
 	var yes bool
 	flag.BoolVar(&yes, "y", false, "no prompts: fail unless exactly one SIM is detected over adb")
 	flag.BoolVar(&yes, "yes", false, "same as -y")
@@ -106,7 +107,7 @@ func main() {
 	}
 	check(os.MkdirAll(*out, 0o755))
 	outZip, _ := filepath.Abs(filepath.Join(*out, fmt.Sprintf("%s-%s-%s-%s-%s.zip", moduleID, device, buildID, joinIDs(changes), *profile)))
-	check(buildZip(outZip, db, fp, buildID, changes))
+	check(buildZip(outZip, db, fp, buildID, *skipFingerprint, changes))
 
 	name := filepath.Base(outZip)
 	fmt.Printf("Device %s, build %s\n", device, buildID)
@@ -497,7 +498,7 @@ func joinIDs(cs []change) string {
 	return strings.Join(ids, "+")
 }
 
-func buildZip(outZip, dbPath, fp, buildID string, cs []change) error {
+func buildZip(outZip, dbPath, fp, buildID string, skipFingerprint bool, cs []change) error {
 	names, descs := make([]string, len(cs)), make([]string, len(cs))
 	for i, c := range cs {
 		names[i], descs[i] = c.Name, fmt.Sprintf("%d (%s)", c.CarrierID, c.Name)
@@ -509,12 +510,18 @@ func buildZip(outZip, dbPath, fp, buildID string, cs []change) error {
 		strings.Join(descs, ", "), profile, buildID)
 	// Refuse to install on another device/build, and switch itself off after an OTA:
 	// a cfg.db from a different firmware must never be overlaid.
-	customize := fmt.Sprintf("[ \"$(getprop %[1]s)\" = \"%[2]s\" ] || "+
-		"abort \"! Module built for %[2]s, device is $(getprop %[1]s). Rebuild it.\"\n"+
-		"chcon u:object_r:vendor_fw_file:s0 \"$MODPATH/%[3]s\"\n", fingerprint, fp, fwPath)
-	postFs := fmt.Sprintf("MODDIR=${0%%/*}\n"+
-		"if [ \"$(getprop %[1]s)\" != \"%[2]s\" ]; then touch \"$MODDIR/disable\"; exit 0; fi\n"+
-		"chcon u:object_r:vendor_fw_file:s0 \"$MODDIR/%[3]s\"\n", fingerprint, fp, fwPath)
+	var customize, postFs string
+	if skipFingerprint {
+		customize = fmt.Sprintf("chcon u:object_r:vendor_fw_file:s0 \"$MODPATH/%s\"\n", fwPath)
+		postFs = fmt.Sprintf("MODDIR=${0%%/*}\nchcon u:object_r:vendor_fw_file:s0 \"$MODDIR/%s\"\n", fwPath)
+	} else {
+		customize = fmt.Sprintf("[ \"$(getprop %[1]s)\" = \"%[2]s\" ] || "+
+			"abort \"! Module built for %[2]s, device is $(getprop %[1]s). Rebuild it.\"\n"+
+			"chcon u:object_r:vendor_fw_file:s0 \"$MODPATH/%[3]s\"\n", fingerprint, fp, fwPath)
+		postFs = fmt.Sprintf("MODDIR=${0%%/*}\n"+
+			"if [ \"$(getprop %[1]s)\" != \"%[2]s\" ]; then touch \"$MODDIR/disable\"; exit 0; fi\n"+
+			"chcon u:object_r:vendor_fw_file:s0 \"$MODDIR/%[3]s\"\n", fingerprint, fp, fwPath)
+	}
 	cfg, err := os.ReadFile(dbPath)
 	if err != nil {
 		return err

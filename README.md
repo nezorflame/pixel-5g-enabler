@@ -38,6 +38,7 @@ go build -o pixel-5g-enabler .                           # or: go install github
 ./pixel-5g-enabler image.zip -carrier-id 1937,1939       # several carriers in one module (dual SIM)
 ./pixel-5g-enabler image.zip -profile wildcard_5g        # a bad name lists the available profiles
 ./pixel-5g-enabler image.zip -wildcard                   # remap the fallback for every unknown SIM
+./pixel-5g-enabler image.zip -skip-fingerprint-check     # skip fingerprint check (breaks module auto-disabling after OTA)
 ```
 
 1. Install the zip from `./out` (or `-out DIR`) with your root manager and reboot.
@@ -57,6 +58,8 @@ With several phones attached, set `ANDROID_SERIAL`.
 
 - Pixel 10 Pro (`blazer`), Android 17 beta CP41.260828.004.A8, SukiSU + Hybrid Mount.
   Team Telecom Armenia (283-01, carrier id 1937): 5G NSA (LTE b28 + NR n1) confirmed.
+- Pixel 6a (`bluejay`). Android 16 BP4A.251205.006, KernelSU-Next + meta-overlayfs.
+  Viva Armenia (283-05, carrier id 1939): 5G NSA (LTE b3 + NR n40) confirmed.
 - Other Pixels, carriers or root managers: not tested. Only ext4 vendor images are supported.
 
 Run the tests with `go test ./...`.
